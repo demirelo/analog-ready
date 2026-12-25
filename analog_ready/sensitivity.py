@@ -10,6 +10,7 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 
+from analog_ready import _rng
 from analog_ready.sweeps import fidelity
 
 _ELIGIBLE = (nn.Linear, nn.Conv2d)
@@ -45,9 +46,9 @@ def rank_layers(model: nn.Module, inputs, *, sigma: float = 0.1, draws: int = 4,
             handle = module.register_forward_hook(_relative_noise_hook(sigma))
             try:
                 fids = []
-                with torch.random.fork_rng():        # reproducible, never clobbers the caller's RNG
+                with _rng.fork_rng():        # reproducible, never clobbers the caller's RNG
                     for d in range(max(draws, 1)):
-                        torch.manual_seed(seed + i * 1009 + d)   # decorrelate (layer, draw)
+                        _rng.manual_seed(seed + i * 1009 + d)   # decorrelate (layer, draw)
                         with torch.no_grad():
                             noised = model(inputs)
                         fids.append(fidelity(baseline, noised))

@@ -1,11 +1,10 @@
 """W9 · F2 — the user-facing ADC-precision sweep, via the library AND the `analog-ready sweep
 --param adc_bits` CLI (test the real entrypoint)."""
 import json
-import subprocess
-import sys
 
 import torch
 
+from analog_ready.cli import main as cli_main
 from analog_ready.sweeps import degradation_curve
 from analog_ready.zoo import build, example_inputs
 
@@ -29,7 +28,8 @@ def test_degradation_curve_adc_reproducible_and_non_mutating():
 
 def test_sweep_cli_adc_bits(tmp_path):
     out = tmp_path / "adc.json"
-    rc = subprocess.call([sys.executable, "-m", "analog_ready.cli", "sweep", "--model", "mlp",
+    # In process: the `python -m` entry point is covered by the pilot CLI test.
+    rc = cli_main(["sweep", "--model", "mlp",
                           "--param", "adc_bits", "--values", "2,4,8", "--out", str(out)])
     assert rc == 0
     curve = json.loads(out.read_text())

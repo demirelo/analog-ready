@@ -43,6 +43,7 @@ import math
 
 import torch
 
+from analog_ready import _rng
 from analog_ready.sweeps import _mean_perturbed_fidelity
 
 
@@ -72,8 +73,8 @@ def drift_weight(weight: torch.Tensor, *, nu: float, t_s: float, t0: float = 1.0
         raise ValueError(f"sigma_nu must be finite and >= 0 (got {sigma_nu})")
     if t_s == t0:
         return weight.clone()
-    with torch.random.fork_rng():
-        torch.manual_seed(seed)
+    with _rng.fork_rng():
+        _rng.manual_seed(seed)
         eps = (torch.randn(weight.shape, dtype=weight.dtype, device=weight.device)
                if sigma_nu else None)
     if sigma_nu:

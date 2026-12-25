@@ -10,6 +10,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from analog_ready import _rng
 from analog_ready.adc import ADCQuant, FixedADCQuant, adc_saturation_fraction
 from analog_ready.device_noise import program_noise
 from analog_ready.instrument.replace import instrument
@@ -53,9 +54,9 @@ def _mean_fidelity(baseline, variant, inputs, draws: int, seed: int) -> float:
     instrumented GaussianNoise wrapper that re-samples every call). Deterministic weight transforms
     also route here — every draw is then identical, which is correct (no variance to average)."""
     fids = []
-    with torch.random.fork_rng():           # reproducible per draw WITHOUT clobbering the caller's RNG
+    with _rng.fork_rng():           # reproducible per draw WITHOUT clobbering the caller's RNG
         for i in range(max(draws, 1)):
-            torch.manual_seed(seed + i)
+            _rng.manual_seed(seed + i)
             with torch.no_grad():
                 out = variant(inputs)
             fids.append(fidelity(baseline, out))
