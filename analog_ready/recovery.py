@@ -12,6 +12,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from analog_ready import _rng
 from analog_ready.quant import QuantSpec, fake_quant
 from analog_ready.sensitivity import rank_layers
 from analog_ready.sweeps import fidelity
@@ -47,8 +48,8 @@ def recover(module, inputs, *, bits: int, sigma: float, seed: int = 0) -> dict:
     clip = calibrate_quant_scale(module, inputs, bits)
 
     def out_with(weight):
-        with torch.random.fork_rng():        # identical noise draw for degraded/recovered, no global leak
-            torch.manual_seed(seed)
+        with _rng.fork_rng():        # identical noise draw for degraded/recovered, no global leak
+            _rng.manual_seed(seed)
             with torch.no_grad():
                 y = F.linear(inputs, weight, module.bias)
                 if sigma:

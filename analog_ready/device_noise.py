@@ -32,6 +32,8 @@ import math
 
 import torch
 
+from analog_ready import _rng
+
 
 def program_noise(weight: torch.Tensor, *, prop_sigma: float, read_sigma: float,
                   seed: int = 0) -> torch.Tensor:
@@ -51,8 +53,8 @@ def program_noise(weight: torch.Tensor, *, prop_sigma: float, read_sigma: float,
         raise ValueError(f"program_noise needs a floating-point weight, got {weight.dtype}")
     if prop_sigma == 0.0 and read_sigma == 0.0:
         return weight.clone()
-    with torch.random.fork_rng():
-        torch.manual_seed(seed)
+    with _rng.fork_rng():
+        _rng.manual_seed(seed)
         out = weight.clone()
         if prop_sigma:
             out = out + prop_sigma * weight.abs() * torch.randn_like(weight)

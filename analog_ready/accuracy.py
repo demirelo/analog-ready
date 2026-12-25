@@ -10,6 +10,7 @@ import math
 
 import torch
 
+from analog_ready import _rng
 from analog_ready.instrument.replace import instrument
 from analog_ready.noise import GaussianNoise
 
@@ -53,9 +54,9 @@ def accuracy_under_noise(model, inputs, labels, *, sigma: float, draws: int = 4,
     noisy_model.eval()
     try:
         accs = []
-        with torch.random.fork_rng():
+        with _rng.fork_rng():
             for i in range(max(draws, 1)):
-                torch.manual_seed(seed + i)
+                _rng.manual_seed(seed + i)
                 with torch.no_grad():
                     preds = _logits(noisy_model(inputs)).argmax(-1)
                 accs.append(float((preds == labels).float().mean()))

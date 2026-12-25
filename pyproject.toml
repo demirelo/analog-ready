@@ -60,6 +60,11 @@ markers = [
     "vision: optional torchvision-backed real-vision path (skipped if torchvision is absent)",
 ]
 
+[tool.ruff.lint]
+# Pin the rule set that CI was written against. Newer ruff releases widen the default set, and CI
+# installs ruff unpinned, so without this line the lint step fails on the next push.
+select = ["E4", "E7", "E9", "F"]
+
 [tool.ruff.lint.per-file-ignores]
 # tests/test_w3_recovery.py is an IMMUTABLE W3 acceptance oracle — never edited. Its lone unused
 # import is silenced here rather than by touching the file; every other test is linted normally.

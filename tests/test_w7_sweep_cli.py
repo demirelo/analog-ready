@@ -1,9 +1,8 @@
 """W7 · F2 — the user-facing degradation sweep over programming-noise level, via the library AND the
 `analog-ready sweep --param prog_sigma` CLI (test the real entrypoint, not just the function)."""
 import json
-import subprocess
-import sys
 
+from analog_ready.cli import main as cli_main
 from analog_ready.sweeps import degradation_curve
 from analog_ready.zoo import build, example_inputs
 
@@ -37,7 +36,8 @@ def test_degradation_curve_does_not_mutate_caller_model():
 
 def test_sweep_cli_prog_sigma(tmp_path):
     out = tmp_path / "curve.json"
-    rc = subprocess.call([sys.executable, "-m", "analog_ready.cli", "sweep", "--model", "mlp",
+    # In process: the `python -m` entry point is covered by the pilot CLI test.
+    rc = cli_main(["sweep", "--model", "mlp",
                           "--param", "prog_sigma", "--values", "0,0.2,0.5", "--out", str(out)])
     assert rc == 0
     curve = json.loads(out.read_text())
